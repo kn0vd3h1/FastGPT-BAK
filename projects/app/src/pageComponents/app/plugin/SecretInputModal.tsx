@@ -1,0 +1,184 @@
+import { Box, Button, Flex, HStack, Input, ModalBody, ModalFooter } from '@chakra-ui/react';
+import { SystemToolInputTypeEnum } from '@fastgpt/global/core/app/systemTool/constants';
+import FormLabel from '@fastgpt/web/components/common/MyBox/FormLabel';
+import LeftRadio from '@fastgpt/web/components/common/Radio/LeftRadio';
+import { useTranslation } from 'next-i18next';
+import React, { useState } from 'react';
+import MyIcon from '@fastgpt/web/components/common/Icon';
+import QuestionTip from '@fastgpt/web/components/common/MyTooltip/QuestionTip';
+import type { FlowNodeInputItemType, InputConfigType } from '@fastgpt/global/core/workflow/type/io';
+import { useForm } from 'react-hook-form';
+import type { StoreSecretValueType } from '@fastgpt/global/common/secret/type';
+import IconButton from '@/pageComponents/account/team/OrgManage/IconButton';
+import MyModal from '@fastgpt/web/components/common/MyModal';
+
+export type ToolParamsFormType = {
+  type: SystemToolInputTypeEnum;
+  value?: StoreSecretValueType;
+};
+
+const SecretInputModal = ({
+  hasSystemSecret,
+  secretCose = 0,
+  inputConfig,
+  onClose,
+  onSubmit
+}: {
+  inputConfig: FlowNodeInputItemType;
+  hasSystemSecret?: boolean;
+  secretCose?: number;
+  onClose: () => void;
+  onSubmit: (data: ToolParamsFormType) => void;
+}) => {
+  const { t } = useTranslation();
+  const [editIndex, setEditIndex] = useState<number>();
+  const inputList = inputConfig?.inputList || [];
+
+  const { register, watch, setValue, getValues, handleSubmit } = useForm<ToolParamsFormType>({
+    defaultValues: (() => {
+      const defaultValue = inputConfig.value;
+      return (
+        defaultValue || {
+          type: hasSystemSecret ? SystemToolInputTypeEnum.system : SystemToolInputTypeEnum.manual,
+          value:
+            inputList?.reduce(
+              (acc, item) => {
+                acc[item.key] = { secret: '', value: '' };
+                return acc;
+              },
+              {} as Record<string, InputConfigType['value']>
+            ) || {}
+        }
+      );
+    })()
+  });
+  const configType = watch('type');
+
+  return (
+    <MyModal
+      isOpen
+      iconSrc={'key'}
+      iconColor={'primary.600'}
+      title={t('workflow:tool_active_config')}
+      onClose={onClose}
+      w={'500px'}
+    >
+      <ModalBody pt={6}>
+        <FormLabel mb={1}>{t('common:secret_key')}</FormLabel>
+
+        <Box>
+          <LeftRadio
+            gap={2}
+            defaultBg="white"
+            activeBg="white"
+            list={[
+              ...(hasSystemSecret
+                ? [
+                    {
+                      title: t('app:system_secret'),
+                      desc: t('app:tool_active_system_config_desc'),
+                      value: SystemToolInputTypeEnum.system,
+                      children:
+                        configType === SystemToolInputTypeEnum.system ? (
+                          <HStack>
+                            <MyIcon name={'common/info'} w={'1.1rem'} color={'primary.600'} />
+                            <Box fontSize={'sm'}>
+                              {t('app:tool_active_system_config_price_desc', {
+                                price: secretCose || 0
+                              })}
+                            </Box>
+                          </HStack>
+                        ) : null
+                    }
+                  ]
+                : []),
+              {
+                title: t('app:manual_secret'),
+                desc: t('app:tool_active_manual_config_desc'),
+                value: SystemToolInputTypeEnum.manual,
+                children:
+                  configType === SystemToolInputTypeEnum.manual ? (
+                    <>
+                      {inputList.map((item, i) => {
+                        const inputKey = `value.${item.key}.value` as any;
+                        const value = getValues(`value.${item.key}`);
+                        const showInput = !!value?.value || !value?.secret || editIndex === i;
+
+                        return (
+                          <Box key={item.key} _notLast={{ mb: 5 }}>
+                            <Flex alignItems={'center'}>
+                              <FormLabel required={item.required} color={'myGray.600'}>
+                                {t(item.label as any)}
+                              </FormLabel>
+                              {item.description && <QuestionTip label={item.description} />}
+                            </Flex>
+                            {item.inputType === 'string' && (
+                              <Input
+                                bg={'myGray.50'}
+                                {...register(inputKey, {
+                                  required: item.required
+                                })}
+                              />
+                            )}
+                            {item.inputType === 'secret' && (
+                              <Flex alignItems={'center'}>
+                                {showInput ? (
+                                  <Input
+                                    bg={'myGray.50'}
+                                    {...register(inputKey, {
+                                      required: item.required
+                                    })}
+                                  />
+                                ) : (
+                                  <>
+                                    <Flex
+                                      flex={1}
+                                      borderRadius={'6px'}
+                                      border={'0.5px solid'}
+                                      borderColor={'primary.200'}
+                                      bg={'primary.50'}
+                                      h={8}
+                                      px={3}
+                                      alignItems={'center'}
+                                      gap={1}
+                                      mr={1}
+                                    >
+                                      <MyIcon name="checkCircle" w={'16px'} color={'primary.600'} />
+                                      <Box
+                                        fontSize={'sm'}
+                                        fontWeight={'medium'}
+                                        color={'primary.600'}
+                                      >
+                                        {t('common:had_auth_value')}
+                                      </Box>
+                                    </Flex>
+                                    <IconButton name="edit" onClick={() => setEditIndex(i)} />
+                                  </>
+                                )}
+                              </Flex>
+                            )}
+                          </Box>
+                        );
+                      })}
+                    </>
+                  ) : null
+              }
+            ]}
+            value={configType}
+            onChange={(e) => setValue('type', e)}
+          />
+        </Box>
+      </ModalBody>
+      <ModalFooter>
+        <Button mr={4} variant={'whiteBase'} onClick={onClose}>
+          {t('common:Cancel')}
+        </Button>
+        <Button variant={'primary'} onClick={handleSubmit(onSubmit)}>
+          {t('common:Confirm')}
+        </Button>
+      </ModalFooter>
+    </MyModal>
+  );
+};
+
+export default SecretInputModal;
