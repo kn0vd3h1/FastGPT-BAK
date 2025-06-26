@@ -154,9 +154,9 @@ export type LicenseDataType = {
   company: string;
   description?: string; // 描述
   hosts?: string[]; // 管理端有效域名
-  maxUsers?: number; // 最大用户数，不填默认不上限
-  maxApps?: number; // 最大应用数，不填默认不上限
-  maxDatasets?: number; // 最大数据集数，不填默认不上限
+  maxUsers?: number | null; // 最大用户数，null 表示不限制
+  maxApps?: number | null; // 最大应用数，null 表示不限制
+  maxDatasets?: number | null; // 最大数据集数，null 表示不限制
   functions: {
     sso: boolean;
     pay: boolean;

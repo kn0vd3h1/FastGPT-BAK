@@ -49,20 +49,16 @@ const AccountContainer = ({
       label: t('account:personal_information'),
       value: TabEnum.info
     },
-    ...(feConfigs?.isPlus
-      ? [
-          {
-            icon: 'support/user/usersLight',
-            label: t('account:team'),
-            value: TabEnum.team
-          },
-          {
-            icon: 'support/usage/usageRecordLight',
-            label: t('account:usage_records'),
-            value: TabEnum.usage
-          }
-        ]
-      : []),
+    {
+      icon: 'support/user/usersLight',
+      label: t('account:team'),
+      value: TabEnum.team
+    },
+    {
+      icon: 'support/usage/usageRecordLight',
+      label: t('account:usage_records'),
+      value: TabEnum.usage
+    },
     ...(feConfigs?.show_pay && userInfo?.team?.permission.hasManagePer
       ? [
           {
@@ -101,15 +97,11 @@ const AccountContainer = ({
         ]
       : []),
 
-    ...(feConfigs.isPlus
-      ? [
-          {
-            icon: 'support/user/informLight',
-            label: t('account:notifications'),
-            value: TabEnum.inform
-          }
-        ]
-      : []),
+    {
+      icon: 'support/user/informLight',
+      label: t('account:notifications'),
+      value: TabEnum.inform
+    },
     {
       icon: 'common/settingLight',
       label: t('common:Setting'),
