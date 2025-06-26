@@ -139,7 +139,8 @@ export async function initSystemConfig() {
       ...fileRes?.feConfigs,
       ...defaultFeConfigs,
       ...(fastgptConfig.feConfigs || {}),
-      isPlus: !!licenseData,
+      // isPlus: !!licenseData,
+      isPlus: true,
       show_aiproxy: !!process.env.AIPROXY_API_ENDPOINT,
       show_coupon: process.env.SHOW_COUPON === 'true',
       show_dataset_enhance: licenseData?.functions?.datasetEnhance,
@@ -155,6 +156,7 @@ export async function initSystemConfig() {
   // set config
   initFastGPTConfig(config);
 
+  console.log('System Config:=======================');
   console.log({
     feConfigs: global.feConfigs,
     systemEnv: global.systemEnv,

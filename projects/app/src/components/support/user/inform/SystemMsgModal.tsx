@@ -17,10 +17,11 @@ const SystemMsgModal = ({}: {}) => {
 
   const { data } = useRequest2(
     async () => {
-      if (!userInfo?._id) {
-        return;
-      }
-      return getSystemMsgModalData();
+      // if (!userInfo?._id) {
+      //   return;
+      // }
+      // return getSystemMsgModalData();
+      return;
     },
     {
       refreshDeps: [systemMsgReadId, userInfo?._id],

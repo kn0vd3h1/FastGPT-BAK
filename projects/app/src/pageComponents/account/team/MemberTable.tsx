@@ -12,16 +12,14 @@ import {
   Thead,
   Tr,
   useDisclosure,
-  VStack
+  VStack,
+  ModalBody,
+  ModalFooter,
+  Input
 } from '@chakra-ui/react';
 import { useTranslation } from 'next-i18next';
 import { useUserStore } from '@/web/support/user/useUserStore';
-import {
-  delRemoveMember,
-  getTeamMembers,
-  putUpdateMemberNameByManager,
-  postRestoreMember
-} from '@/web/support/user/team/api';
+import { delRemoveMember, getTeamMembers, postRestoreMember } from '@/web/support/user/team/api';
 import Tag from '@fastgpt/web/components/common/Tag';
 import Icon from '@fastgpt/web/components/common/Icon';
 import { useContextSelector } from 'use-context-selector';
@@ -48,9 +46,11 @@ import { useScrollPagination } from '@fastgpt/web/hooks/useScrollPagination';
 import { type PaginationResponse } from '@fastgpt/web/common/fetch/type';
 import _ from 'lodash';
 import MySelect from '@fastgpt/web/components/common/MySelect';
-import { useEditTitle } from '@/web/common/hooks/useEditTitle';
 import PopoverConfirm from '@fastgpt/web/components/common/MyPopover/PopoverConfirm';
 import MyIconButton from '@fastgpt/web/components/common/Icon/button';
+import MyModal from '@fastgpt/web/components/common/MyModal';
+import AddTeamMemberModal from './AddTeamMemberModal';
+import EditUserModal from './EditUserModal';
 
 const InviteModal = dynamic(() => import('./Invite/InviteModal'));
 const TeamTagModal = dynamic(() => import('@/components/support/user/team/TeamTagModal'));
@@ -80,6 +80,9 @@ function MemberTable({ Tabs }: { Tabs: React.ReactNode }) {
     }
   ];
   const [status, setStatus] = useState<string>();
+  const [addUserModalOpen, setAddUserModalOpen] = useState(false);
+  const [editUserModalOpen, setEditUserModalOpen] = useState(false);
+  const [selectedUser, setSelectedUser] = useState<any>(null);
 
   const {
     isOpen: isOpenTeamTagsAsync,
@@ -142,26 +145,9 @@ function MemberTable({ Tabs }: { Tabs: React.ReactNode }) {
 
   const isLoading = loadingMembers || isSyncing;
 
-  const { EditModal: EditMemberNameModal, onOpenModal: openEditMemberName } = useEditTitle({
-    title: t('account_team:edit_member'),
-    tip: t('account_team:edit_member_tip'),
-    canEmpty: false
-  });
-  const handleEditMemberName = (tmbId: string, memberName: string) => {
-    openEditMemberName({
-      defaultVal: memberName,
-      onSuccess: (newName: string) => {
-        return putUpdateMemberNameByManager(tmbId, newName).then(() => {
-          onRefreshMembers();
-        });
-      },
-      onError: (err) => {
-        toast({
-          title: '',
-          status: 'error'
-        });
-      }
-    });
+  const handleEditUser = (member: any) => {
+    setSelectedUser(member);
+    setEditUserModalOpen(true);
   };
 
   return (
@@ -208,11 +194,11 @@ function MemberTable({ Tabs }: { Tabs: React.ReactNode }) {
           )}
           {userInfo?.team.permission.hasManagePer && !isSyncMember && (
             <Button
-              variant={'primary'}
+              variant={'whitePrimary'}
               size="md"
               borderRadius={'md'}
               ml={3}
-              leftIcon={<MyIcon name="common/inviteLight" w={'16px'} color={'white'} />}
+              leftIcon={<MyIcon name="common/inviteLight" w={'16px'} color={'blue'} />}
               onClick={onOpenInvite}
             >
               {t('account_team:user_team_invite_member')}
@@ -253,6 +239,13 @@ function MemberTable({ Tabs }: { Tabs: React.ReactNode }) {
               onConfirm={() => onLeaveTeam()}
             />
           )}
+          <Button
+            colorScheme="blue"
+            leftIcon={<MyIcon name="common/addUser" w={'16px'} color={'white'} />}
+            onClick={() => setAddUserModalOpen(true)}
+          >
+            新增用户
+          </Button>
         </HStack>
       </Flex>
 
@@ -265,7 +258,7 @@ function MemberTable({ Tabs }: { Tabs: React.ReactNode }) {
                   <Th borderLeftRadius="6px" bgColor="myGray.100">
                     {t('account_team:user_name')}
                   </Th>
-                  <Th bgColor="myGray.100">{t('common:contact_way')}</Th>
+                  <Th bgColor="myGray.100">团队名称</Th>
                   <Th bgColor="myGray.100" pl={9}>
                     {t('account_team:org')}
                   </Th>
@@ -282,7 +275,7 @@ function MemberTable({ Tabs }: { Tabs: React.ReactNode }) {
                       <HStack>
                         <Avatar src={member.avatar} w={['18px', '22px']} borderRadius={'50%'} />
                         <Box className={'textEllipsis'}>
-                          {member.memberName}
+                          {member.username || member.memberName}
                           {member.status !== 'active' && (
                             <Tag ml="2" colorSchema="gray" bg={'myGray.100'} color={'myGray.700'}>
                               {t('account_team:leave')}
@@ -291,7 +284,9 @@ function MemberTable({ Tabs }: { Tabs: React.ReactNode }) {
                         </Box>
                       </HStack>
                     </Td>
-                    <Td maxW={'300px'}>{member.contact || '-'}</Td>
+                    <Td maxW={'200px'}>
+                      <Box className={'textEllipsis'}>{member.teamName || '-'}</Box>
+                    </Td>
                     <Td maxWidth="300px">
                       {(() => {
                         return <OrgTags orgs={member.orgs || undefined} type="tag" />;
@@ -317,7 +312,7 @@ function MemberTable({ Tabs }: { Tabs: React.ReactNode }) {
                               icon={'edit'}
                               size="1rem"
                               hoverColor={'blue.500'}
-                              onClick={() => handleEditMemberName(member.tmbId, member.memberName)}
+                              onClick={() => handleEditUser(member)}
                             />
                             <PopoverConfirm
                               Trigger={
@@ -362,13 +357,28 @@ function MemberTable({ Tabs }: { Tabs: React.ReactNode }) {
                 ))}
               </Tbody>
             </Table>
-            <EditMemberNameModal />
           </TableContainer>
         </MemberScrollData>
       </MyBox>
 
       {isOpenInvite && userInfo?.team?.teamId && <InviteModal onClose={onCloseInvite} />}
       {isOpenTeamTagsAsync && <TeamTagModal onClose={onCloseTeamTagsAsync} />}
+
+      <AddTeamMemberModal
+        isOpen={addUserModalOpen}
+        onClose={() => setAddUserModalOpen(false)}
+        onSuccess={refetchMemberList}
+      />
+
+      <EditUserModal
+        isOpen={editUserModalOpen}
+        onClose={() => {
+          setEditUserModalOpen(false);
+          setSelectedUser(null);
+        }}
+        onSuccess={refetchMemberList}
+        userInfo={selectedUser}
+      />
     </>
   );
 }
