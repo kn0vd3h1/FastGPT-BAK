@@ -10,6 +10,11 @@ import { TeamMemberStatusEnum } from '@fastgpt/global/support/user/team/constant
 import { getVectorCountByTeamId } from '../../common/vectorDB/controller';
 
 export const checkTeamAIPoints = async (teamId: string) => {
+  // 去除AI点数限制，直接返回
+  return;
+
+  // 原有代码（已注释）
+  /*
   if (!global.subPlans?.standard) return;
 
   const { totalPoints, usedPoints } = await getTeamPoints({ teamId });
@@ -22,9 +27,15 @@ export const checkTeamAIPoints = async (teamId: string) => {
     totalPoints,
     usedPoints
   };
+  */
 };
 
 export const checkTeamMemberLimit = async (teamId: string, newCount: number) => {
+  // 去除成员数量限制，直接返回
+  return;
+
+  // 原有代码（已注释）
+  /*
   const [{ standardConstants }, memberCount] = await Promise.all([
     getTeamStandPlan({
       teamId
@@ -38,9 +49,15 @@ export const checkTeamMemberLimit = async (teamId: string, newCount: number) => 
   if (standardConstants && newCount + memberCount > standardConstants.maxTeamMember) {
     return Promise.reject(TeamErrEnum.teamOverSize);
   }
+  */
 };
 
 export const checkTeamAppLimit = async (teamId: string, amount = 1) => {
+  // 去除应用数量限制，直接返回
+  return;
+
+  // 原有代码（已注释）
+  /*
   const [{ standardConstants }, appCount] = await Promise.all([
     getTeamStandPlan({ teamId }),
     MongoApp.countDocuments({
@@ -66,6 +83,7 @@ export const checkTeamAppLimit = async (teamId: string, amount = 1) => {
       return Promise.reject(SystemErrEnum.licenseAppAmountLimit);
     }
   }
+  */
 };
 
 export const checkDatasetIndexLimit = async ({
@@ -75,6 +93,11 @@ export const checkDatasetIndexLimit = async ({
   teamId: string;
   insertLen?: number;
 }) => {
+  // 去除数据集索引大小限制，直接返回
+  return;
+
+  // 原有代码（已注释）
+  /*
   const [{ standardConstants, totalPoints, usedPoints, datasetMaxSize }, usedDatasetIndexSize] =
     await Promise.all([getTeamPlanStatus({ teamId }), getVectorCountByTeamId(teamId)]);
 
@@ -88,9 +111,15 @@ export const checkDatasetIndexLimit = async ({
     return Promise.reject(TeamErrEnum.aiPointsNotEnough);
   }
   return;
+  */
 };
 
 export const checkTeamDatasetLimit = async (teamId: string) => {
+  // 去除数据集数量限制，直接返回
+  return;
+
+  // 原有代码（已注释）
+  /*
   const [{ standardConstants }, datasetCount] = await Promise.all([
     getTeamStandPlan({ teamId }),
     MongoDataset.countDocuments({
@@ -117,6 +146,7 @@ export const checkTeamDatasetLimit = async (teamId: string) => {
   if (!global.feConfigs.isPlus && datasetCount >= 30) {
     return Promise.reject(SystemErrEnum.communityVersionNumLimit);
   }
+  */
 };
 
 export const checkTeamWebSyncPermission = async (teamId: string) => {
