@@ -15,7 +15,7 @@ import {
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   try {
     // 权限验证
-    const { tmbId, teamId } = await authCert({ req, authToken: true });
+    const { tmbId, teamId: currentTeamId } = await authCert({ req, authToken: true });
 
     if (req.method === 'POST') {
       const {
@@ -32,12 +32,9 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       const limit = Number(pageSize);
 
       // 构建基础查询条件
-      const baseMatch: any = {};
-
-      // 新增 teamId 过滤
-      if (req.body.teamId) {
-        baseMatch.teamId = new Types.ObjectId(req.body.teamId);
-      }
+      const baseMatch: any = {
+        teamId: new Types.ObjectId(currentTeamId)
+      };
 
       if (status) {
         baseMatch.status = status;
