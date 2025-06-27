@@ -2,12 +2,13 @@ import type { NextApiRequest, NextApiResponse } from 'next';
 import { jsonRes } from '@fastgpt/service/common/response';
 import { authCert } from '@fastgpt/service/support/permission/auth/common';
 import { MongoTeamMember } from '@fastgpt/service/support/user/team/teamMemberSchema';
+import { setCookie } from '@fastgpt/service/support/permission/controller';
+import { createUserSession } from '@fastgpt/service/support/user/session';
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   try {
     // 权限校验，获取当前用户ID
-    const { userId } = await authCert({ req, authToken: true });
-
+    const { tmbId, userId } = await authCert({ req, authToken: true });
     const { teamId } = req.body;
 
     if (!teamId) {
@@ -20,8 +21,15 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     //   return jsonRes(res, { code: 403, error: '你没有加入该团队' });
     // }
 
-    // 这里只做校验，不做数据库写入
-    // 可以在响应中返回 teamId，前端可据此切换上下文
+    // 重新生成token，带新teamId和tmbId
+    const token = await createUserSession({
+      userId,
+      teamId,
+      tmbId,
+      isRoot: false // 这里可根据实际业务调整
+    });
+    setCookie(res, token);
+
     jsonRes(res, {
       data: { teamId },
       message: '团队切换成功'

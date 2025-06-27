@@ -90,7 +90,6 @@ const TeamSelector = ({
           });
         }
 
-        console.log('切换团队成功：', newTeam);
         // 如果你不想刷新页面，可以去掉这行：
         // router.reload();
 
