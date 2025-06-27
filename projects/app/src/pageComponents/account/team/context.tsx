@@ -27,7 +27,6 @@ type TeamModalContextType = {
   refetchTeamSize: () => void;
   refetchTeams: () => void;
   teamSize: number;
-  currentTeamId: string;
 };
 
 export const TeamContext = createContext<TeamModalContextType>({
@@ -45,8 +44,7 @@ export const TeamContext = createContext<TeamModalContextType>({
   refetchTeamSize: function (): void {
     throw new Error('Function not implemented.');
   },
-  teamSize: 0,
-  currentTeamId: ''
+  teamSize: 0
 });
 
 export const TeamModalContextProvider = ({ children }: { children: ReactNode }) => {
@@ -94,8 +92,7 @@ export const TeamModalContextProvider = ({ children }: { children: ReactNode }) 
     // create | update team
     setEditTeamData,
     teamSize: teamMemberCountData?.count || 0,
-    refetchTeamSize,
-    currentTeamId: userInfo?.team?.teamId || ''
+    refetchTeamSize
   };
 
   return (

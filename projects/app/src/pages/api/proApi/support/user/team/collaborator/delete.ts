@@ -8,7 +8,7 @@ import { Types } from 'mongoose';
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   try {
     // 权限验证 - 只有团队管理员或所有者可以删除协作者权限
-    const { tmbId: currentTmbId, teamId: currentTeamId } = await authCert({ req, authToken: true });
+    const { tmbId, teamId } = await authCert({ req, authToken: true });
 
     if (req.method === 'DELETE') {
       const { tmbId, groupId, orgId } = req.query;
@@ -24,7 +24,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       // 构建删除条件
       const deleteCondition: any = {
         resourceType: PerResourceTypeEnum.team,
-        teamId: new Types.ObjectId(currentTeamId)
+        teamId: new Types.ObjectId(teamId)
       };
 
       if (tmbId) {
@@ -47,7 +47,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
       jsonRes(res, {
         data: {
-          teamId: currentTeamId,
+          teamId: teamId,
           deletedCount: result.deletedCount,
           deletedType: tmbId ? 'member' : groupId ? 'group' : 'org',
           deletedId: tmbId || groupId || orgId

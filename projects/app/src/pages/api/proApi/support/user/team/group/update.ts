@@ -12,7 +12,7 @@ import { Types } from 'mongoose';
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   try {
     // 权限验证 - 只有团队管理员或所有者可以更新成员组
-    const { tmbId: currentTmbId, teamId: currentTeamId } = await authCert({ req, authToken: true });
+    const { tmbId, teamId } = await authCert({ req, authToken: true });
 
     if (req.method === 'PUT') {
       const { groupId, name, avatar, memberList } = req.body;
@@ -28,7 +28,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       // 验证成员组是否存在且属于当前团队
       const group = await MongoMemberGroupModel.findOne({
         _id: groupId,
-        teamId: currentTeamId
+        teamId: teamId
       });
 
       if (!group) {
@@ -41,7 +41,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       // 验证名称唯一性（如果更新名称）
       if (name && name !== group.name) {
         const existingGroup = await MongoMemberGroupModel.findOne({
-          teamId: currentTeamId,
+          teamId: teamId,
           name: name,
           _id: { $ne: groupId }
         });
@@ -84,7 +84,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         const memberIds = memberList.map((m) => m.tmbId);
         const validMembers = await MongoTeamMember.find({
           _id: { $in: memberIds },
-          teamId: currentTeamId,
+          teamId: teamId,
           status: TeamMemberStatusEnum.active
         });
 

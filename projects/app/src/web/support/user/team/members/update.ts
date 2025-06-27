@@ -8,7 +8,7 @@ import { hashStr } from '@fastgpt/global/common/string/tools';
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   try {
     // 权限验证
-    const { tmbId: currentTmbId } = await authCert({ req, authToken: true });
+    const { tmbId } = await authCert({ req, authToken: true });
 
     if (req.method === 'PUT') {
       const { tmbId, username, password, teamId } = req.body;

@@ -10,7 +10,7 @@ import { getOrgChildrenPath } from '@fastgpt/global/support/user/team/org/consta
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   try {
     // 权限验证 - 只有团队管理员或所有者可以创建组织
-    const { tmbId: currentTmbId, teamId: currentTeamId } = await authCert({ req, authToken: true });
+    const { tmbId, teamId } = await authCert({ req, authToken: true });
 
     if (req.method === 'POST') {
       const { name, avatar = '', orgId = '', description = '' } = req.body;
@@ -38,7 +38,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       if (orgId) {
         parentOrg = await MongoOrgModel.findOne({
           _id: orgId,
-          teamId: currentTeamId
+          teamId: teamId
         });
 
         if (!parentOrg) {
@@ -54,7 +54,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
       // 检查同级组织名称是否重复
       const existingOrg = await MongoOrgModel.findOne({
-        teamId: currentTeamId,
+        teamId: teamId,
         path: parentPath,
         name: name.trim()
       });
@@ -79,7 +79,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         newOrg = await MongoOrgModel.create(
           [
             {
-              teamId: new Types.ObjectId(currentTeamId),
+              teamId: new Types.ObjectId(teamId),
               pathId: newPathId,
               path: newPath,
               name: name.trim(),

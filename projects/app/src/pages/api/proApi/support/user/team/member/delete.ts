@@ -8,7 +8,7 @@ import { TeamMemberRoleEnum } from '@fastgpt/global/support/user/team/constant';
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   try {
     // 权限验证
-    const { tmbId: currentTmbId, teamId } = await authCert({ req, authToken: true });
+    const { tmbId, teamId } = await authCert({ req, authToken: true });
 
     if (req.method === 'DELETE') {
       const { tmbId } = req.query;
@@ -30,7 +30,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       }
 
       // 检查权限：只有团队所有者可以删除成员
-      const currentMember = await MongoTeamMember.findById(currentTmbId);
+      const currentMember = await MongoTeamMember.findById(tmbId);
       if (!currentMember) {
         return jsonRes(res, {
           code: 403,

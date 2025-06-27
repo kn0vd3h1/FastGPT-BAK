@@ -15,7 +15,7 @@ import {
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   try {
     // 权限验证
-    const { tmbId, teamId: currentTeamId } = await authCert({ req, authToken: true });
+    const { tmbId, teamId } = await authCert({ req, authToken: true });
 
     if (req.method === 'POST') {
       const {
@@ -33,7 +33,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
       // 构建基础查询条件
       const baseMatch: any = {
-        teamId: new Types.ObjectId(currentTeamId)
+        teamId: new Types.ObjectId(teamId)
       };
 
       if (status) {

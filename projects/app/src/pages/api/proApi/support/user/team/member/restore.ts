@@ -14,7 +14,7 @@ import { getTmbInfoByTmbId } from '@fastgpt/service/support/user/team/controller
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   try {
     // 权限验证 - 只有团队管理员或所有者可以恢复成员
-    const { tmbId: currentTmbId, teamId: currentTeamId } = await authCert({ req, authToken: true });
+    const { tmbId, teamId } = await authCert({ req, authToken: true });
 
     if (req.method === 'POST') {
       const { tmbId } = req.body;
@@ -28,7 +28,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       }
 
       // 验证当前用户是否有管理权限
-      const currentMemberInfo = await getTmbInfoByTmbId({ tmbId: currentTmbId });
+      const currentMemberInfo = await getTmbInfoByTmbId({ tmbId: tmbId });
 
       if (!currentMemberInfo) {
         return jsonRes(res, {
@@ -48,7 +48,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       // 查找要恢复的团队成员
       const targetMember = await MongoTeamMember.findOne({
         _id: tmbId,
-        teamId: currentTeamId
+        teamId
       });
 
       if (!targetMember) {
@@ -80,12 +80,12 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
         // 更新团队成员数量（如果需要）
         const activeMemberCount = await MongoTeamMember.countDocuments({
-          teamId: currentTeamId,
+          teamId,
           status: TeamMemberStatusEnum.active
         });
 
         await MongoTeam.findByIdAndUpdate(
-          currentTeamId,
+          teamId,
           {
             memberCount: activeMemberCount,
             updateTime: new Date()

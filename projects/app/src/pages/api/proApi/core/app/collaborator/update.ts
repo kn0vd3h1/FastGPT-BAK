@@ -12,7 +12,7 @@ import { Types } from 'mongoose';
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   try {
     // 权限验证 - 只有团队管理员或所有者可以更新协作者权限
-    const { tmbId: currentTmbId, teamId: currentTeamId } = await authCert({ req, authToken: true });
+    const { tmbId, teamId } = await authCert({ req, authToken: true });
 
     if (req.method === 'POST') {
       const { members, groups, orgs, permission, appId } = req.body;
@@ -47,7 +47,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         if (members.length > 0) {
           const validMembersResult = await MongoTeamMember.find({
             _id: { $in: members.map((id) => new Types.ObjectId(id)) },
-            teamId: currentTeamId,
+            teamId: teamId,
             status: 'active'
           });
           validMembers = validMembersResult.map((member) => member._id.toString());
@@ -66,7 +66,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         if (orgs.length > 0) {
           const validOrgsResult = await MongoOrgModel.find({
             _id: { $in: orgs.map((id) => new Types.ObjectId(id)) },
-            teamId: currentTeamId
+            teamId: teamId
           });
           validOrgs = validOrgsResult.map((org) => org._id.toString());
           const invalidOrgs = orgs.filter((id) => !validOrgs.includes(id));
@@ -84,7 +84,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         if (groups.length > 0) {
           const validGroupsResult = await MongoMemberGroupModel.find({
             _id: { $in: groups.map((id) => new Types.ObjectId(id)) },
-            teamId: currentTeamId
+            teamId: teamId
           });
           validGroups = validGroupsResult.map((group) => group._id.toString());
           const invalidGroups = groups.filter((id) => !validGroups.includes(id));
@@ -102,7 +102,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         await MongoResourcePermission.deleteMany(
           {
             resourceType: PerResourceTypeEnum.app,
-            teamId: new Types.ObjectId(currentTeamId),
+            teamId: new Types.ObjectId(teamId),
             resourceId: new Types.ObjectId(appId)
           },
           { session }
@@ -115,7 +115,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         if (validMembers.length > 0) {
           for (const memberId of validMembers) {
             permissionRecords.push({
-              teamId: new Types.ObjectId(currentTeamId),
+              teamId: new Types.ObjectId(teamId),
               tmbId: new Types.ObjectId(memberId),
               resourceType: PerResourceTypeEnum.app,
               permission: permission || 4, // 默认读取权限
@@ -128,7 +128,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         if (validOrgs.length > 0) {
           for (const orgId of validOrgs) {
             permissionRecords.push({
-              teamId: new Types.ObjectId(currentTeamId),
+              teamId: new Types.ObjectId(teamId),
               orgId: new Types.ObjectId(orgId),
               resourceType: PerResourceTypeEnum.app,
               permission: permission || 4, // 默认读取权限
@@ -141,7 +141,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         if (validGroups.length > 0) {
           for (const groupId of validGroups) {
             permissionRecords.push({
-              teamId: new Types.ObjectId(currentTeamId),
+              teamId: new Types.ObjectId(teamId),
               groupId: new Types.ObjectId(groupId),
               resourceType: PerResourceTypeEnum.app,
               permission: permission || 4, // 默认读取权限

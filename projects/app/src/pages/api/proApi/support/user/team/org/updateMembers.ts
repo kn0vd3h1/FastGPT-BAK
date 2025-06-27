@@ -11,7 +11,7 @@ import { Types } from 'mongoose';
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   try {
     // 权限验证 - 只有团队管理员或所有者可以更新组织成员
-    const { tmbId: currentTmbId, teamId: currentTeamId } = await authCert({ req, authToken: true });
+    const { tmbId, teamId } = await authCert({ req, authToken: true });
 
     if (req.method === 'PUT') {
       const { orgId, members } = req.body;
@@ -36,7 +36,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       if (orgId === '') {
         // 根组织：查找 path 为空字符串的组织
         org = await MongoOrgModel.findOne({
-          teamId: currentTeamId,
+          teamId: teamId,
           path: ''
         });
 
@@ -50,7 +50,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         // 普通组织
         org = await MongoOrgModel.findOne({
           _id: orgId,
-          teamId: currentTeamId
+          teamId: teamId
         });
 
         if (!org) {
@@ -65,7 +65,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       const memberIds = members.map((m) => m.tmbId);
       const validMembersResult = await MongoTeamMember.find({
         _id: { $in: memberIds },
-        teamId: currentTeamId,
+        teamId: teamId,
         status: TeamMemberStatusEnum.active
       });
 
@@ -91,7 +91,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
           const orgMembers = validMemberData.map((member) => ({
             orgId: new Types.ObjectId(org._id),
             tmbId: new Types.ObjectId(member.tmbId),
-            teamId: new Types.ObjectId(currentTeamId),
+            teamId: new Types.ObjectId(teamId),
             createTime: new Date()
           }));
 

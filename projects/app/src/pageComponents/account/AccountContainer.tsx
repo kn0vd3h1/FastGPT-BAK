@@ -49,11 +49,15 @@ const AccountContainer = ({
       label: t('account:personal_information'),
       value: TabEnum.info
     },
-    {
-      icon: 'support/user/usersLight',
-      label: t('account:team'),
-      value: TabEnum.team
-    },
+    ...(userInfo?.team?.permission.isOwner
+      ? [
+          {
+            icon: 'support/user/usersLight',
+            label: t('account:team'),
+            value: TabEnum.team
+          }
+        ]
+      : []),
     {
       icon: 'support/usage/usageRecordLight',
       label: t('account:usage_records'),
