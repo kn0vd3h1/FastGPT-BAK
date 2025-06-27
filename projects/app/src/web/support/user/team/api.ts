@@ -45,6 +45,7 @@ export const getTeamMembers = (
     searchKey?: string;
     orgId?: string;
     groupId?: string;
+    teamId?: string;
   }>
 ) => POST<PaginationResponse<TeamMemberItemType>>(`/proApi/support/user/team/member/list`, props);
 export const getTeamMemberCount = () =>

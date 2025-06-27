@@ -13,6 +13,7 @@ interface UserInfo {
   userId: string;
   teamId: string;
   teamName?: string;
+  username?: string;
   memberName: string;
   contact?: string;
 }
@@ -26,6 +27,7 @@ interface EditUserModalProps {
 
 const EditUserModal = ({ isOpen, onClose, onSuccess = () => {}, userInfo }: EditUserModalProps) => {
   const [username, setUsername] = useState('');
+  const [memberName, setMemberName] = useState('');
   const [password, setPassword] = useState('');
   const [selectedTeamId, setSelectedTeamId] = useState('');
   const [teams, setTeams] = useState<TeamTmbItemType[]>([]);
@@ -50,7 +52,8 @@ const EditUserModal = ({ isOpen, onClose, onSuccess = () => {}, userInfo }: Edit
   // 当弹窗打开时获取团队列表并设置初始值
   useEffect(() => {
     if (isOpen && userInfo) {
-      setUsername(userInfo.memberName || '');
+      setUsername(userInfo.username || '');
+      setMemberName(userInfo.memberName || '');
       setPassword(''); // 密码不显示原值
       setSelectedTeamId(''); // 先清空，等待团队列表加载后设置
       fetchTeams();
@@ -91,6 +94,10 @@ const EditUserModal = ({ isOpen, onClose, onSuccess = () => {}, userInfo }: Edit
       toast({ status: 'warning', title: '请输入用户名' });
       return;
     }
+    if (!memberName.trim()) {
+      toast({ status: 'warning', title: '请输入团队成员名' });
+      return;
+    }
     if (!selectedTeamId) {
       toast({ status: 'warning', title: '请选择团队' });
       return;
@@ -101,6 +108,7 @@ const EditUserModal = ({ isOpen, onClose, onSuccess = () => {}, userInfo }: Edit
       const updateData: any = {
         tmbId: userInfo?.tmbId,
         username: username.trim(),
+        memberName: memberName.trim(),
         teamId: selectedTeamId
       };
 
@@ -113,6 +121,7 @@ const EditUserModal = ({ isOpen, onClose, onSuccess = () => {}, userInfo }: Edit
 
       toast({ status: 'success', title: '更新成功' });
       setUsername('');
+      setMemberName('');
       setPassword('');
       setSelectedTeamId('');
       onClose();
@@ -141,6 +150,19 @@ const EditUserModal = ({ isOpen, onClose, onSuccess = () => {}, userInfo }: Edit
               placeholder="请输入用户名"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') handleEdit();
+              }}
+            />
+          </Flex>
+          <Flex align="center">
+            <FormLabel minW="70px" m={0}>
+              成员名
+            </FormLabel>
+            <Input
+              placeholder="请输入团队成员名"
+              value={memberName}
+              onChange={(e) => setMemberName(e.target.value)}
               onKeyDown={(e) => {
                 if (e.key === 'Enter') handleEdit();
               }}

@@ -11,7 +11,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     await authCert({ req, authToken: true });
 
     if (req.method === 'PUT') {
-      const { tmbId, username, password, teamId } = req.body;
+      const { tmbId, username, memberName, password, teamId } = req.body;
 
       if (!tmbId) {
         return jsonRes(res, {
@@ -63,6 +63,13 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
       // 更新团队成员信息
       const memberUpdateData: any = {};
+
+      // 更新团队成员名（如果提供）
+      if (memberName && memberName !== memberToUpdate.name) {
+        memberUpdateData.name = memberName;
+      }
+
+      // 更新用户名（如果提供且与团队成员名不同）
       if (username && username !== memberToUpdate.name) {
         memberUpdateData.name = username;
       }
@@ -88,7 +95,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         await MongoTeamMember.create({
           userId: user._id,
           teamId: teamId,
-          name: username || user.username,
+          name: memberName || username || user.username,
           avatar: memberToUpdate.avatar || '/icon/human.svg',
           role: memberToUpdate.role,
           status: memberToUpdate.status,

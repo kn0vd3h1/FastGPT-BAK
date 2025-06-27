@@ -15,6 +15,12 @@ function useOrg({ withPermission = true }: { withPermission?: boolean } = {}) {
 
   const { userInfo } = useUserStore();
 
+  // 当团队切换时，重置组织栈
+  useEffect(() => {
+    setOrgStack([]);
+    setSearchKey('');
+  }, [userInfo?.team?.teamId]);
+
   const path = useMemo(
     () => (orgStack.length ? getOrgChildrenPath(orgStack[orgStack.length - 1]) : ''),
     [orgStack]
@@ -77,11 +83,12 @@ function useOrg({ withPermission = true }: { withPermission?: boolean } = {}) {
     pageSize: 20,
     params: {
       orgId: currentOrg._id,
+      teamId: userInfo?.team?.teamId,
       withOrgs: false,
       withPermission: true,
       status: 'active'
     },
-    refreshDeps: [path]
+    refreshDeps: [path, userInfo?.team?.teamId]
   });
 
   const onPathClick = (path: string) => {

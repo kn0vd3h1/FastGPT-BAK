@@ -103,12 +103,13 @@ function MemberTable({ Tabs }: { Tabs: React.ReactNode }) {
   >(getTeamMembers, {
     pageSize: 20,
     params: {
+      teamId: userInfo?.team?.teamId ?? '',
       status,
       withPermission: true,
       withOrgs: true,
       searchKey
     },
-    refreshDeps: [searchKey, status],
+    refreshDeps: [userInfo?.team?.teamId, searchKey, status],
     throttleWait: 500,
     debounceWait: 200
   });
@@ -258,6 +259,7 @@ function MemberTable({ Tabs }: { Tabs: React.ReactNode }) {
                   <Th borderLeftRadius="6px" bgColor="myGray.100">
                     {t('account_team:user_name')}
                   </Th>
+                  <Th bgColor="myGray.100">成员名</Th>
                   <Th bgColor="myGray.100">团队名称</Th>
                   <Th bgColor="myGray.100" pl={9}>
                     {t('account_team:org')}
@@ -275,7 +277,7 @@ function MemberTable({ Tabs }: { Tabs: React.ReactNode }) {
                       <HStack>
                         <Avatar src={member.avatar} w={['18px', '22px']} borderRadius={'50%'} />
                         <Box className={'textEllipsis'}>
-                          {member.username || member.memberName}
+                          {member.username || '-'}
                           {member.status !== 'active' && (
                             <Tag ml="2" colorSchema="gray" bg={'myGray.100'} color={'myGray.700'}>
                               {t('account_team:leave')}
@@ -283,6 +285,11 @@ function MemberTable({ Tabs }: { Tabs: React.ReactNode }) {
                           )}
                         </Box>
                       </HStack>
+                    </Td>
+                    <Td>
+                      <Box className={'textEllipsis'}>
+                        {member.memberName || member.username || '-'}
+                      </Box>
                     </Td>
                     <Td maxW={'200px'}>
                       <Box className={'textEllipsis'}>{member.teamName || '-'}</Box>
@@ -304,7 +311,6 @@ function MemberTable({ Tabs }: { Tabs: React.ReactNode }) {
                     </Td>
                     <Td>
                       {userInfo?.team.permission.hasManagePer &&
-                        member.role !== TeamMemberRoleEnum.owner &&
                         member.tmbId !== userInfo?.team.tmbId &&
                         (member.status === TeamMemberStatusEnum.active ? (
                           <HStack>

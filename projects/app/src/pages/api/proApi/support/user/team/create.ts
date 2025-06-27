@@ -71,7 +71,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
             {
               teamId: team._id,
               userId: userId,
-              name: memberName || 'Owner',
+              name: memberName || name + '_Owner',
               role: TeamMemberRoleEnum.owner,
               status: TeamMemberStatusEnum.active,
               avatar: memberAvatar || '/icon/human.svg',

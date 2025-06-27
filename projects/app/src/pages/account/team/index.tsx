@@ -67,7 +67,7 @@ const Team = () => {
   }, [subPlans?.standard, level]);
   const { toast } = useToast();
 
-  const { setEditTeamData, teamSize } = useContextSelector(TeamContext, (v) => v);
+  const { setEditTeamData, teamSize, currentTeamId } = useContextSelector(TeamContext, (v) => v);
 
   const handleAddTeam = () => {
     setAddTeamModalOpen(true);
@@ -186,7 +186,7 @@ const Team = () => {
           flexDirection={'column'}
           overflow={'auto'}
         >
-          {teamTab === TeamTabEnum.member && <MemberTable Tabs={Tabs} />}
+          {teamTab === TeamTabEnum.member && <MemberTable Tabs={Tabs} teamId={currentTeamId} />}
           {teamTab === TeamTabEnum.org && <OrgManage Tabs={Tabs} />}
           {teamTab === TeamTabEnum.group && <GroupManage Tabs={Tabs} />}
           {teamTab === TeamTabEnum.permission && <PermissionManage Tabs={Tabs} />}
