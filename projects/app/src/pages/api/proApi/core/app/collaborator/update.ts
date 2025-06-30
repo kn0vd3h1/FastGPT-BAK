@@ -98,61 +98,95 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
       // 使用事务更新协作者权限
       await mongoSessionRun(async (session) => {
-        // 删除当前app的所有协作者权限
-        await MongoResourcePermission.deleteMany(
-          {
+        // 只删除本次涉及的协作者权限（成员、组织、成员组）
+        const deleteConditions = [];
+        if (validMembers.length > 0) {
+          deleteConditions.push({
             resourceType: PerResourceTypeEnum.app,
             teamId: new Types.ObjectId(teamId),
-            resourceId: new Types.ObjectId(appId)
-          },
-          { session }
-        );
+            resourceId: new Types.ObjectId(appId),
+            tmbId: { $in: validMembers.map((id) => new Types.ObjectId(id)) }
+          });
+        }
+        if (validOrgs.length > 0) {
+          deleteConditions.push({
+            resourceType: PerResourceTypeEnum.app,
+            teamId: new Types.ObjectId(teamId),
+            resourceId: new Types.ObjectId(appId),
+            orgId: { $in: validOrgs.map((id) => new Types.ObjectId(id)) }
+          });
+        }
+        if (validGroups.length > 0) {
+          deleteConditions.push({
+            resourceType: PerResourceTypeEnum.app,
+            teamId: new Types.ObjectId(teamId),
+            resourceId: new Types.ObjectId(appId),
+            groupId: { $in: validGroups.map((id) => new Types.ObjectId(id)) }
+          });
+        }
+        if (deleteConditions.length > 0) {
+          await MongoResourcePermission.deleteMany({ $or: deleteConditions }, { session });
+        }
 
-        // 创建新的协作者权限记录
-        const permissionRecords = [];
-
+        // 分别 upsert 新的权限记录
         // 添加成员权限
         if (validMembers.length > 0) {
           for (const memberId of validMembers) {
-            permissionRecords.push({
-              teamId: new Types.ObjectId(teamId),
-              tmbId: new Types.ObjectId(memberId),
-              resourceType: PerResourceTypeEnum.app,
-              permission: permission || 4, // 默认读取权限
-              resourceId: new Types.ObjectId(appId)
-            });
+            await MongoResourcePermission.updateOne(
+              {
+                teamId: new Types.ObjectId(teamId),
+                tmbId: new Types.ObjectId(memberId),
+                resourceType: PerResourceTypeEnum.app,
+                resourceId: new Types.ObjectId(appId)
+              },
+              {
+                $set: {
+                  permission: permission || 4
+                }
+              },
+              { upsert: true, session }
+            );
           }
         }
 
         // 添加组织权限
         if (validOrgs.length > 0) {
           for (const orgId of validOrgs) {
-            permissionRecords.push({
-              teamId: new Types.ObjectId(teamId),
-              orgId: new Types.ObjectId(orgId),
-              resourceType: PerResourceTypeEnum.app,
-              permission: permission || 4, // 默认读取权限
-              resourceId: new Types.ObjectId(appId)
-            });
+            await MongoResourcePermission.updateOne(
+              {
+                teamId: new Types.ObjectId(teamId),
+                orgId: new Types.ObjectId(orgId),
+                resourceType: PerResourceTypeEnum.app,
+                resourceId: new Types.ObjectId(appId)
+              },
+              {
+                $set: {
+                  permission: permission || 4
+                }
+              },
+              { upsert: true, session }
+            );
           }
         }
 
         // 添加成员组权限
         if (validGroups.length > 0) {
           for (const groupId of validGroups) {
-            permissionRecords.push({
-              teamId: new Types.ObjectId(teamId),
-              groupId: new Types.ObjectId(groupId),
-              resourceType: PerResourceTypeEnum.app,
-              permission: permission || 4, // 默认读取权限
-              resourceId: new Types.ObjectId(appId)
-            });
+            await MongoResourcePermission.updateOne(
+              {
+                teamId: new Types.ObjectId(teamId),
+                groupId: new Types.ObjectId(groupId),
+                resourceType: PerResourceTypeEnum.app,
+                resourceId: new Types.ObjectId(appId)
+              },
+              {
+                $set: {
+                  permission: permission || 4
+                }
+              },
+              { upsert: true, session }
+            );
           }
-        }
-
-        // 批量插入权限记录
-        if (permissionRecords.length > 0) {
-          await MongoResourcePermission.insertMany(permissionRecords, { session });
         }
       });
 
