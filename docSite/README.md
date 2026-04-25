@@ -7,4 +7,3 @@
 3. cd docSite
 4. hugo serve
 5. 访问 http://localhost:1313
-Trigger
